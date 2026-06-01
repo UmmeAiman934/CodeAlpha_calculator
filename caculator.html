@@ -1,0 +1,98 @@
+# CodeAlpha_calculator
+"A responsive calculator built using HTML, CSS, and JavaScript. It performs basic arithmetic operations with a clean, user-friendly interface and interactive design."
+ <!doctype html> 
+<html lang="ur">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Simple Calculator</title>
+  <style>
+    body{display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f4f4f8;font-family:Arial}
+    .calc{width:320px;background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:16px}
+    .display{height:56px;background:#222;color:#fff;font-size:28px;border-radius:8px;padding:8px 12px;text-align:right;overflow:hidden}
+    .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+    button{height:52px;font-size:18px;border-radius:8px;border:0;cursor:pointer}
+    .op{background:#ff9f0a;color:#fff}
+    .num{background:#efefef}
+    .wide{grid-column:span 2}
+  </style>
+</head>
+<body>
+  <div class="calc" dir="ltr">
+    <div id="display" class="display">0</div>
+    <div class="keys">
+      <button onclick="press('C')">C</button>
+      <button onclick="press('⌫')">⌫</button>
+      <button onclick="press('%')">%</button>
+      <button class="op" onclick="press('/')">÷</button>
+
+      <button class="num" onclick="press('7')">7</button>
+      <button class="num" onclick="press('8')">8</button>
+      <button class="num" onclick="press('9')">9</button>
+      <button class="op" onclick="press('*')">×</button>
+
+      <button class="num" onclick="press('4')">4</button>
+      <button class="num" onclick="press('5')">5</button>
+      <button class="num" onclick="press('6')">6</button>
+      <button class="op" onclick="press('-')">−</button>
+
+      <button class="num" onclick="press('1')">1</button>
+      <button class="num" onclick="press('2')">2</button>
+      <button class="num" onclick="press('3')">3</button>
+      <button class="op" onclick="press('+')">+</button>
+
+      <button class="num wide" onclick="press('0')">0</button>
+      <button class="num" onclick="press('.')">.</button>
+      <button class="op" onclick="press('=')">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    let expr = '';
+
+    function update() {
+      display.textContent = expr === '' ? '0' : expr;
+    }
+
+    function safeEval(s) {
+      // simple safe eval: allow only digits, operators, dot, percent, parentheses
+      if(!/^[0-9+\-*/%.() ]*$/.test(s)) return 'Error';
+      try {
+        // handle percent: replace "number%" with "(number/100)"
+        s = s.replace(/(\d+(\.\d+)?)%/g, '($1/100)');
+        let v = Function('"use strict"; return (' + s + ')')();
+        if (!isFinite(v)) return 'Error';
+        return +v.toFixed(12); // trim floating tiny noise
+      } catch (e) { return 'Error'; }
+    }
+
+    function press(key) {
+      if (key === 'C') { expr = ''; update(); return; }
+      if (key === '⌫') { expr = expr.slice(0, -1); update(); return; }
+      if (key === '=') {
+        let res = safeEval(expr);
+        expr = (res === 'Error') ? '' : String(res);
+        update();
+        return;
+      }
+      // prevent starting with operator except minus and parentheses
+      if (expr === '' && ['+','*','/','%','.'].includes(key)) return;
+      expr += key;
+      update();
+    }
+
+    // keyboard support
+    window.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if ((k >= '0' && k <= '9') || '+-*/().%'.includes(k)) press(k);
+      else if (k === 'Enter') { e.preventDefault(); press('='); }
+      else if (k === 'Backspace') press('⌫');
+
+
+      else if (k === 'Escape') press('C');
+    });
+
+    update();
+</script>  
+ 
